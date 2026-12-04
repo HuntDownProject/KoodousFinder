@@ -1,16 +1,27 @@
 """Response model."""
 
-from typing import Optional
-
-from pydantic import BaseModel  # pylint: disable=no-name-in-module
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Response(BaseModel):
-    """Responde model using pydantic."""
+    """One APK as returned by the Koodous ``/apks/`` endpoint."""
 
-    app: Optional[str]
-    package_name: Optional[str]
-    url: Optional[str]
-    version: Optional[str]
-    size: Optional[int]
-    sha256: Optional[str]
+    # Koodous may add fields at any time; unknown ones are ignored.
+    model_config = ConfigDict(extra="ignore")
+
+    app: str | None = None
+    package_name: str | None = None
+    company: str | None = None
+    url: str | None = None
+    version: str | None = None
+    size: int | None = None
+    sha256: str | None = None
+    sha1: str | None = None
+    md5: str | None = None
+    tags: list[str] = Field(default_factory=list)
+    rating: int | None = None
+    is_detected: bool | None = None
+    is_trusted: bool | None = None
+    is_installed: bool | None = None
+    is_corrupted: bool | None = None
+    created_at: str | None = None

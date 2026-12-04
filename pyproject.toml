@@ -1,47 +1,64 @@
-[tool.poetry]
+[project]
 name = "koodousfinder"
-version = "0.1.1"
+version = "0.2.0"
 description = "A simple tool to allows users to search for and analyze android apps for potential security threats and vulnerabilities"
 authors = [
-    "teixeira0xfffff <www@www.www>",
-    "brlaw <www@www.www>",
+    { name = "teixeira0xfffff" },
+    { name = "brlaw" },
 ]
-repository = "https://github.com/teixeira0xfffff/KoodousFinder"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["koodous", "android", "apk", "malware", "threat-intelligence", "stix"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+]
+dependencies = [
+    "requests>=2.32",
+    "keyring>=23.13",
+    "pydantic>=2.5,<3",
+    "stix2>=3.0.1",
+]
 
+[project.urls]
+Repository = "https://github.com/HuntDownProject/KoodousFinder"
+Issues = "https://github.com/HuntDownProject/KoodousFinder/issues"
 
-[tool.poetry.scripts]
-koodousfinder = 'koodousfinder.console:run'
+[project.scripts]
+koodousfinder = "koodousfinder.console:run"
 
-
-[tool.poetry.dependencies]
-python = ">=3.7.2,<4"
-requests = "^2.31.0"
-keyring = "^23.13.1"
-pydantic = "^1.10.9"
-stix2 = "^3.0.1"
-
-[tool.poetry.group.dev.dependencies]
-pytest = ">=7.3.1"
-pytest-cov = ">=4.0.0"
-ruff = ">=0.0.273"
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.8",
+]
 
 [build-system]
-requires = ["poetry-core"]
+requires = ["poetry-core>=2.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "koodousfinder", from = "src" }]
 
 [tool.ruff]
 line-length = 100
+src = ["src", "tests"]
 
-[tool.ruff.format]
-quote-style = "single"
-indent-style = "tab"
-docstring-code-format = true
-docstring-code-line-length = 20
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
-addopts = "-v -s"
+addopts = "-v"
 testpaths = [
     "tests"
 ]

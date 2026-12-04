@@ -6,31 +6,47 @@ A simple tool to allows users to search for and analyze android apps for potenti
 # Account and API Key
 Create a Koodous account and get your api key https://koodous.com/settings/developers
 
+The api-key is asked on the first run and saved in the system keyring. On machines without a
+keyring (servers, containers, CI) set the `KOODOUS_API_KEY` environment variable instead, it
+always wins over the stored one.
+
+To replace a stored api-key run `koodousfinder --reset-api-key`.
+
 # Install
 
-$ pip install koodousfinder
+Python 3.10 or newer is required.
+
+```
+$ pip install git+https://github.com/HuntDownProject/KoodousFinder
+```
 
 # Arguments
-  
-  
+
 |        Param        |          description                |
 |----------------|-------------------------------|
-| -h, --help     |`'Show this help message and exit'`           |
-|--package-name  |`"General search for APK's"`            |
-|--app-name      |`Name of the app to search for`|
-|--stix      |`Output for Structured Threat Information Expression (STIX™) format`|
+| -h, --help     |`Show this help message and exit`           |
+| -s, --search   |`Query using the Koodous search syntax (see the modifiers below)`|
+| -p, --package-name  |`Package name of the APK to search for`            |
+| -a, --app-name      |`Name of the app to search for`|
+| --hash         |`sha256, sha1 or md5 of the APK to search for`|
+| -l, --limit    |`Maximum number of results to fetch (default: 50)`|
+| --stix      |`Output for Structured Threat Information Expression (STIX™) format`|
+| --json      |`Output as JSON`|
+| --no-color  |`Do not colorize the output`|
+| --reset-api-key |`Remove the api-key stored in the system keyring and exit`|
+| --version   |`Show the version and exit`|
 
 # Examples
 
 ```
-$ koodousfinder --package-name "app: Brata AND package: com.brata"
-$ koodousfinder --package-name "package: com.google.android.videos AND trusted: true"
+$ koodousfinder --search "app: Brata AND package: com.brata"
+$ koodousfinder --search "package: com.google.android.videos AND trusted: true"
 $ koodousfinder --package-name "com.metasploit"
-$ koodousfinder --app-name "WhatsApp MOD"
+$ koodousfinder --app-name "WhatsApp MOD" --limit 200
+$ koodousfinder --hash e1d1f716097fc10f3f739d5e98d24d181c450ef2ddee799806530f04d699e8be --json
 ```
 
-![alt text for screen readers](https://raw.githubusercontent.com/teixeira0xfffff/KoodousFinder/main/assets/view2.png "sample search for Brata Malware")
-
+![koodousfinder searching for Brata malware samples](https://raw.githubusercontent.com/HuntDownProject/KoodousFinder/main/assets/demo.gif "sample search for Brata Malware")
 
 Getting the output using `--stix`, running:
 
@@ -50,7 +66,9 @@ Will produce a output like:
       "spec_version": "2.1",
       "id": "file--1bcdb4b2-c520-5d5e-a7d7-2615f6b14de3",
       "hashes": {
-        "SHA-256": "e1d1f716097fc10f3f739d5e98d24d181c450ef2ddee799806530f04d699e8be"
+        "SHA-256": "e1d1f716097fc10f3f739d5e98d24d181c450ef2ddee799806530f04d699e8be",
+        "SHA-1": "...",
+        "MD5": "..."
       },
       "size": 57578320,
       "name": "WhatsApp => com.ymwhatsapp"
@@ -62,7 +80,7 @@ Will produce a output like:
       "created": "2023-06-21T01:57:24.294625Z",
       "modified": "2023-06-21T01:57:24.294625Z",
       "name": "WhatsApp => com.ymwhatsapp",
-      "pattern": "[file:hashes.sha256 = 'e1d1f716097fc10f3f739d5e98d24d181c450ef2ddee799806530f04d699e8be']",
+      "pattern": "[file:hashes.'SHA-256' = 'e1d1f716097fc10f3f739d5e98d24d181c450ef2ddee799806530f04d699e8be']",
       "pattern_type": "stix",
       "pattern_version": "2.1",
       "valid_from": "2023-06-21T01:57:24.294625Z",
@@ -105,13 +123,31 @@ Will produce a output like:
 
 |Attribute           |Modifier                          |Description                         |
 |----------------|-------------------------------|-----------------------------|
-|Hash           |`hash:`            |Performs the search depending on the automatically inserted hash. The admitted hashes are sha1, sha256 and md5.
+|Hash           |`hash:`            |Performs the search depending on the automatically inserted hash. The admitted hashes are sha1, sha256 and md5.|
 |App name          |`app:`            |Searches for the specified app name. If it is a compound name, it can be searched enclosed in quotes, for example: app: "Whatsapp premium".          |
 |Package name.          |`package:` |Searches the package name to see if it contains the indicated string, for example: package: com.whatsapp.|
 |Name of the developer or company.          |`developer:` |Searches whether the company or developer field includes the indicated string, for example: developer: "WhatsApp Inc.".|
+|Version          |`version:` |Searches whether the string of the app version matches the one specified, for example: version: 2.22.4.1.|
+|Size          |`size:` |Size in bytes, accepts comparators, for example: size: < 2000 or size: >= 125125.|
+|Tag          |`tag:` |Searches if the apk has the specified tag, for example: tag: playstore.|
+|Date          |`date:` |Date of entry into the system, accepts comparators or a range, for example: date: [2021-03-25, 2021-03-26] or date: > 2021-03-25.|
+|Detected          |`detected:` |Filters apks that have been marked as detected (malware), for example: detected: true.|
+|Trusted          |`trusted:` |Filters for applications that have been marked as trusted, for example: trusted: true.|
+|Rating          |`rating:` |Searches by community rating, accepts comparators, for example: rating: < 0.|
 |Certificate         |`certificate:` |Searches the apps by their certificate. For example: cert: 60BBF1896747E313B240EE2A54679BB0CE4A5023 or certificate: 38A0F7D505FE18FEC64FBF343ECAAAF310DBD799.|
 
+The operators `AND`, `OR`, `-` (NOT) and parentheses can be used to combine them.
+
 More information: https://docs.koodous.com/apks.html. <br>
+
+# Development
+
+```
+$ pip install poetry
+$ poetry install
+$ poetry run ruff check .
+$ poetry run pytest
+```
 
 # TODO
 
