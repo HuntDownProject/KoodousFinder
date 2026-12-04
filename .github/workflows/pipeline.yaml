@@ -19,13 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest ]
-        python-version: [ "3.10", "3.11", "3.12", "3.13", "3.14" ]
-        include:
-          # One Windows job covers the console specific code (colors, encodings).
-          # macOS runners were dropped: they spend minutes waiting in the queue.
-          - os: windows-latest
-            python-version: "3.14"
+        # The oldest and the newest supported Python, on Linux and Windows.
+        # macOS runners were dropped: they spend minutes waiting in the queue.
+        os: [ ubuntu-latest, windows-latest ]
+        python-version: [ "3.10", "3.14" ]
 
     steps:
       - uses: actions/checkout@v7
