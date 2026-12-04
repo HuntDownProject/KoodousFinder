@@ -29,9 +29,13 @@ $ pip install git+https://github.com/HuntDownProject/KoodousFinder
 | -p, --package-name  |`Package name of the APK to search for`            |
 | -a, --app-name      |`Name of the app to search for`|
 | --hash         |`sha256, sha1 or md5 of the APK to search for`|
+| --rulesets NAME |`List the YARA rulesets whose name contains NAME`|
+| --ruleset ID   |`Show a YARA ruleset and its rules`|
+| -m, --matches  |`With --hash (a sha256), list the rulesets that matched the APK. With --ruleset, list the APKs it matched`|
 | -l, --limit    |`Maximum number of results to fetch (default: 50)`|
 | --stix      |`Output for Structured Threat Information Expression (STIX™) format`|
 | --json      |`Output as JSON`|
+| -w, --wide  |`Do not shorten anything and show more columns (company, date and tags)`|
 | --no-color  |`Do not colorize the output`|
 | --reset-api-key |`Remove the api-key stored in the system keyring and exit`|
 | --version   |`Show the version and exit`|
@@ -42,11 +46,35 @@ $ pip install git+https://github.com/HuntDownProject/KoodousFinder
 $ koodousfinder --search "app: Brata AND package: com.brata"
 $ koodousfinder --search "package: com.google.android.videos AND trusted: true"
 $ koodousfinder --package-name "com.metasploit"
-$ koodousfinder --app-name "WhatsApp MOD" --limit 200
+$ koodousfinder --app-name "WhatsApp MOD" --limit 200 --wide
 $ koodousfinder --hash e1d1f716097fc10f3f739d5e98d24d181c450ef2ddee799806530f04d699e8be --json
 ```
 
 ![koodousfinder searching for Brata malware samples](https://raw.githubusercontent.com/HuntDownProject/KoodousFinder/main/assets/demo.gif "sample search for Brata Malware")
+
+The sha256 is shortened to keep one APK per line, `--wide` shows it whole. On terminals that
+support links it opens the APK page on Koodous.
+
+Each page of 50 results counts as one search, and the free Koodous plan allows 15 searches a
+day (see the [usage limits](https://docs.koodous.com/quotas.html)).
+
+# YARA rulesets
+
+Find rulesets by name, read their rules and see what they matched:
+
+```
+$ koodousfinder --rulesets banker
+$ koodousfinder --ruleset 20R5aGAR7ZOZXLjy
+$ koodousfinder --ruleset 20R5aGAR7ZOZXLjy --matches --limit 20
+```
+
+Or go the other way, and see which rulesets matched an APK, that is, why it is detected:
+
+```
+$ koodousfinder --hash 8791faa57ca5661b732f5767968073ec1a9de625174fd749ea03a45a1aeac2b6 --matches
+```
+
+# STIX
 
 Getting the output using `--stix`, running:
 
@@ -152,4 +180,3 @@ $ poetry run pytest
 # TODO
 
 * Discord Integration
-* Rulesets view

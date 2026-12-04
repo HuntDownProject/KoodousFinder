@@ -129,3 +129,46 @@ def test_errors() -> None:
         mock_get.side_effect = requests.ConnectionError("boom")
         with pytest.raises(KoodousError, match="Could not reach Koodous"):
             my_client.search("whatsapp")
+
+
+def test_rulesets() -> None:
+    """Test the ruleset endpoints."""
+    ruleset = {"id": "abc123", "name": "MW", "author": {"id": "someone"}, "status": "enabled"}
+    match = {"id": "m1", "apk": {"app": "App", "sha256": "ab" * 32}, "rules_names": "A, B"}
+    my_client = Client(api_key="key")
+
+    with patch("requests.get") as mock_get:
+        mock_get.return_value = fake_response({"next": None, "results": [ruleset]})
+        rulesets = my_client.get_rulesets(name="mw", limit=3)
+        assert rulesets[0].author == "someone"
+        assert mock_get.call_args.args[0] == "https://developer.koodous.com/rulesets/"
+        assert mock_get.call_args.kwargs["params"] == {"name__icontains": "mw", "page_size": 3}
+
+        mock_get.return_value = fake_response({**ruleset, "rules": "rule A {}"})
+        assert my_client.get_ruleset("abc123").rules == "rule A {}"
+        assert mock_get.call_args.args[0] == "https://developer.koodous.com/rulesets/abc123/"
+
+        mock_get.return_value = fake_response({"next": None, "results": [match]})
+        matches = my_client.get_ruleset_matches("abc123")
+        assert matches[0].rules_names == ["A", "B"]
+        assert matches[0].apk.app == "App"
+        assert mock_get.call_args.args[0].endswith("/rulesets/abc123/matches/")
+
+        sha256 = "AB" * 32
+        match = {"id": "m2", "ruleset": ruleset, "rules_names": ["A"]}
+        mock_get.return_value = fake_response({"next": None, "results": [match]})
+        matches = my_client.get_apk_matches(sha256)
+        assert matches[0].ruleset.name == "MW"
+        assert mock_get.call_args.args[0].endswith(f"/apks/{sha256.lower()}/matches/")
+
+        # nothing but a ruleset id or a sha256 is ever placed in the url
+        calls = mock_get.call_count
+        with pytest.raises(ValueError):
+            my_client.get_ruleset("../apks")
+        with pytest.raises(ValueError):
+            my_client.get_apk_matches("8487f26240b475ab5800033dd8ca2f2a")
+        assert mock_get.call_count == calls
+
+        mock_get.return_value = fake_response({"detail": "Not found."}, status_code=404)
+        with pytest.raises(KoodousError, match="Not found"):
+            my_client.get_ruleset("doesnotexist")
