@@ -1,6 +1,6 @@
 [project]
 name = "koodousfinder"
-version = "0.2.0"
+version = "0.3.0"
 description = "A simple tool to allows users to search for and analyze android apps for potential security threats and vulnerabilities"
 authors = [
     { name = "teixeira0xfffff" },
